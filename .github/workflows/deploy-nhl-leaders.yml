@@ -1,0 +1,83 @@
+name: Deploy pages with NHL leaders
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Fetch and cache NHL leaders
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 3 --retry-all-errors \
+            --max-time 30 \
+            'https://api-web.nhle.com/v1/skater-stats-leaders/current?categories=points&limit=10' \
+            -o /tmp/nhl-leaders.json
+          jq -e '
+            if type == "array" then length > 0
+            else ((.points // .skaterStatsLeaders // .data // []) | (type == "array" and length > 0))
+            end
+          ' /tmp/nhl-leaders.json >/dev/null
+
+          jq --arg updatedAt "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" '
+            (if type == "array" then . else (.points // .skaterStatsLeaders // .data // []) end) as $players
+            | {updatedAt: $updatedAt, players: $players[:10]}
+          ' /tmp/nhl-leaders.json > /tmp/leaders.json
+
+          if [ -f leaders.json ] && jq -e --slurpfile fresh /tmp/leaders.json \
+            '.players == $fresh[0].players' leaders.json >/dev/null; then
+            jq --slurpfile previous leaders.json \
+              '.updatedAt = $previous[0].updatedAt' /tmp/leaders.json > /tmp/leaders-stable.json
+            mv /tmp/leaders-stable.json /tmp/leaders.json
+          fi
+
+          mv /tmp/leaders.json leaders.json
+
+      - name: Save changed cache
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git diff --quiet -- leaders.json; then
+            git add leaders.json
+            git commit -m 'Update cached NHL leaders'
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+      - name: Build site
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: .
+          destination: ./_site
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./_site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

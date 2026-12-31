@@ -147,6 +147,7 @@
     const NHL_ENDPOINT = 'https://api-web.nhle.com/v1/skater-stats-leaders/current?categories=points&limit=10';
 
     const CANDIDATES = [
+      { label: 'Cache NHL', url: new URL('./leaders.json', window.location.href).href, wrapped: false },
       { label: 'NHL', url: NHL_ENDPOINT, wrapped: false },
       { label: 'CORSProxy', url: 'https://corsproxy.io/?url=' + encodeURIComponent(NHL_ENDPOINT), wrapped: false },
       { label: 'AllOrigins', url: 'https://api.allorigins.win/raw?url=' + encodeURIComponent(NHL_ENDPOINT), wrapped: false },
@@ -158,8 +159,8 @@
       const data = typeof raw === 'string' ? JSON.parse(raw) : raw;
       const list = Array.isArray(data)
         ? data
-        : (data?.points || data?.skaterStatsLeaders || data?.data || []);
-      return list.slice(0, 10);
+        : (data?.players || data?.points || data?.skaterStatsLeaders || data?.data || []);
+      return Array.isArray(list) ? list.slice(0, 10) : [];
     }
 
     function escapeHtml(str) {
@@ -174,10 +175,10 @@
       try {
         const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        const text = await res.text();
-        const players = normalizePlayers(text);
+        const data = await res.json();
+        const players = normalizePlayers(data);
         if (!players.length) throw new Error('Liste vide');
-        return players;
+        return { players, updatedAt: data?.updatedAt };
       } finally {
         clearTimeout(timer);
       }
@@ -191,7 +192,7 @@
 
       for (const candidate of CANDIDATES) {
         try {
-          const players = await fetchWithTimeout(candidate.url);
+          const { players, updatedAt } = await fetchWithTimeout(candidate.url);
           tbody.innerHTML = players.map((p, idx) => {
             const first = p.firstName?.default ?? p.firstName ?? '';
             const last = p.lastName?.default ?? p.lastName ?? '';
@@ -216,7 +217,7 @@
           }).join('');
 
           sourceEl.textContent = `LNH (${candidate.label})`;
-          updatedEl.textContent = new Date().toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' });
+          updatedEl.textContent = new Date(updatedAt || Date.now()).toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' });
           return;
         } catch (error) {
           failures.push(`${candidate.label}: ${error.message}`);
