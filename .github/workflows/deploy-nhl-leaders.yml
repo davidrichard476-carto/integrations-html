@@ -33,10 +33,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error --retry 3 --retry-all-errors \
+          curl --fail --location --silent --show-error --retry 3 --retry-all-errors \
             --max-time 30 \
             'https://api-web.nhle.com/v1/skater-stats-leaders/current?categories=points&limit=10' \
             -o /tmp/nhl-leaders.json
+          test -s /tmp/nhl-leaders.json
           if ! jq -e '
             if type == "array" then length > 0
             else ((.points // .skaterStatsLeaders // .data // []) | (type == "array" and length > 0))
