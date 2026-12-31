@@ -148,6 +148,7 @@
 
     const CANDIDATES = [
       { label: 'NHL', url: NHL_ENDPOINT, wrapped: false },
+      { label: 'CORSProxy', url: 'https://corsproxy.io/?url=' + encodeURIComponent(NHL_ENDPOINT), wrapped: false },
       { label: 'AllOrigins', url: 'https://api.allorigins.win/raw?url=' + encodeURIComponent(NHL_ENDPOINT), wrapped: false },
       { label: 'CodeTabs', url: 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(NHL_ENDPOINT), wrapped: false },
       { label: 'ThingProxy', url: 'https://thingproxy.freeboard.io/fetch/' + NHL_ENDPOINT, wrapped: false }
@@ -186,6 +187,7 @@
       const tbody = document.getElementById('rows');
       const sourceEl = document.getElementById('source');
       const updatedEl = document.getElementById('updated');
+      const failures = [];
 
       for (const candidate of CANDIDATES) {
         try {
@@ -216,13 +218,14 @@
           sourceEl.textContent = `LNH (${candidate.label})`;
           updatedEl.textContent = new Date().toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' });
           return;
-        } catch (_) {
-          // Essaie le candidat suivant
+        } catch (error) {
+          failures.push(`${candidate.label}: ${error.message}`);
         }
       }
 
       tbody.innerHTML = '<tr><td class="status" colspan="4">Flux indisponible (réseau / CORS)</td></tr>';
       sourceEl.textContent = 'Hors ligne';
+      sourceEl.title = failures.join('\n');
     }
 
     renderLeaders();
