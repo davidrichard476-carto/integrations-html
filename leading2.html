@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Top 10 Marqueurs — LNH</title>
+  <style>
+    :root {
+      --bg: #f8fff8;
+      --border: #dce8df;
+      --row-border: #edf3ee;
+      --text: #0f172a;
+      --muted: #52606d;
+      --accent: #0f766e;
+      --accent-soft: #e6f4f1;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    .card {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 14px;
+      gap: 6px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(13px, 2.2vw, 18px);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .badge {
+      font-size: clamp(10px, 1.3vw, 12px);
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    table {
+      width: 100%;
+      flex: 1;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    th {
+      font-size: clamp(9px, 1.25vw, 11px);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 700;
+      text-align: left;
+      padding: 2px 4px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 2px 4px;
+      border-bottom: 1px solid var(--row-border);
+      font-size: clamp(11px, 1.75vw, 15px);
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .col-rank { width: 26px; color: var(--muted); font-weight: 700; }
+    .col-team { width: 82px; color: var(--muted); font-weight: 700; font-size: 0.85em; }
+    .col-pts  { width: 48px; text-align: right; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+    th.col-pts { text-align: right; }
+
+    .team-wrap { display: inline-flex; align-items: center; gap: 5px; }
+    .team-logo { width: 18px; height: 18px; object-fit: contain; flex-shrink: 0; }
+    .player { font-weight: 600; }
+
+    .status {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 16px 6px;
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: clamp(9px, 1.1vw, 11px);
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <header>
+      <h1>Top 10 Marqueurs • LNH</h1>
+      <span class="badge">PTS</span>
+    </header>
+
+    <table aria-label="Top 10 marqueurs LNH">
+      <thead>
+        <tr>
+          <th class="col-rank">#</th>
+          <th>Joueur</th>
+          <th class="col-team">Équipe</th>
+          <th class="col-pts">PTS</th>
+        </tr>
+      </thead>
+      <tbody id="rows">
+        <tr><td class="status" colspan="4">Chargement…</td></tr>
+      </tbody>
+    </table>
+
+    <footer>
+      <span id="source">API LNH</span>
+      <span id="updated">—</span>
+    </footer>
+  </div>
+
+  <script>
+    const NHL_ENDPOINT = 'https://api-web.nhle.com/v1/skater-stats-leaders/current?categories=points&limit=10';
+
+    const CANDIDATES = [
+      { label: 'NHL', url: NHL_ENDPOINT, wrapped: false },
+      { label: 'AllOrigins', url: 'https://api.allorigins.win/raw?url=' + encodeURIComponent(NHL_ENDPOINT), wrapped: false },
+      { label: 'CodeTabs', url: 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(NHL_ENDPOINT), wrapped: false },
+      { label: 'ThingProxy', url: 'https://thingproxy.freeboard.io/fetch/' + NHL_ENDPOINT, wrapped: false }
+    ];
+
+    function normalizePlayers(raw) {
+      const data = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      const list = Array.isArray(data)
+        ? data
+        : (data?.points || data?.skaterStatsLeaders || data?.data || []);
+      return list.slice(0, 10);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    async function fetchWithTimeout(url, ms = 7000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), ms);
+      try {
+        const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        const players = normalizePlayers(text);
+        if (!players.length) throw new Error('Liste vide');
+        return players;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function renderLeaders() {
+      const tbody = document.getElementById('rows');
+      const sourceEl = document.getElementById('source');
+      const updatedEl = document.getElementById('updated');
+
+      for (const candidate of CANDIDATES) {
+        try {
+          const players = await fetchWithTimeout(candidate.url);
+          tbody.innerHTML = players.map((p, idx) => {
+            const first = p.firstName?.default ?? p.firstName ?? '';
+            const last = p.lastName?.default ?? p.lastName ?? '';
+            const team = p.teamAbbrev ?? p.team ?? '';
+            const pts = p.value ?? p.points ?? '';
+            const shortName = first ? `${first.charAt(0)}. ${last}` : last;
+            const logoUrl = team ? `https://assets.nhle.com/logos/nhl/svg/${encodeURIComponent(team)}_light.svg` : '';
+
+            return `
+              <tr>
+                <td class="col-rank">${idx + 1}</td>
+                <td class="player" title="${escapeHtml(first + ' ' + last)}">${escapeHtml(shortName)}</td>
+                <td class="col-team">
+                  <span class="team-wrap">
+                    ${logoUrl ? `<img class="team-logo" src="${logoUrl}" alt="${escapeHtml(team)}" onerror="this.style.display='none'">` : ''}
+                    <span>${escapeHtml(team)}</span>
+                  </span>
+                </td>
+                <td class="col-pts">${escapeHtml(pts)}</td>
+              </tr>
+            `;
+          }).join('');
+
+          sourceEl.textContent = `LNH (${candidate.label})`;
+          updatedEl.textContent = new Date().toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' });
+          return;
+        } catch (_) {
+          // Essaie le candidat suivant
+        }
+      }
+
+      tbody.innerHTML = '<tr><td class="status" colspan="4">Flux indisponible (réseau / CORS)</td></tr>';
+      sourceEl.textContent = 'Hors ligne';
+    }
+
+    renderLeaders();
+    setInterval(renderLeaders, 30 * 60 * 1000);
+  </script>
+</body>
+</html>

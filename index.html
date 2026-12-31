@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Devinettes Sport en boucle</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px;
+      cursor: pointer;
+    }
+    .card {
+      width: 100%;
+      max-width: 720px;
+      background: #1e293b;
+      border-radius: 24px;
+      padding: 36px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+    .tag {
+      display: inline-block;
+      background: #38bdf8;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .question {
+      font-size: clamp(1.5rem, 3.5vw, 2.4rem);
+      line-height: 1.3;
+      font-weight: 700;
+      margin-bottom: 28px;
+    }
+    .answer {
+      font-size: clamp(1.25rem, 2.8vw, 1.9rem);
+      color: #4ade80;
+      font-weight: 700;
+      min-height: 2.6rem;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .answer.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .bar {
+      margin-top: 28px;
+      height: 6px;
+      width: 100%;
+      background: #334155;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress {
+      height: 100%;
+      width: 0%;
+      background: #38bdf8;
+      transition: width linear;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="tag">Devinette Sport</div>
+    <div id="question" class="question"></div>
+    <div id="answer" class="answer"></div>
+    <div class="bar"><div id="progress" class="progress"></div></div>
+  </div>
+
+  <script>
+    const riddles = [
+      { q: "Quel animal porte le nom d'un équipement de baseball ?", a: "La chauve-souris (la batte) !" },
+      { q: "Dans quel sport court-on toujours vers l'avant mais gagne-t-on en reculant ?", a: "Le tir à la corde !" },
+      { q: "Je suis noir, rond et je glisse à toute vitesse sur la glace. Qui suis-je ?", a: "Une rondelle de hockey !" },
+      { q: "Quel sport se joue avec un ballon ovale qu'on porte sous le bras ?", a: "Le football (ou le rugby) !" },
+      { q: "J'ai un filet au milieu, une balle jaune et on me frappe avec une raquette. Qui suis-je ?", a: "Le tennis !" },
+      { q: "Quel sport pratique-t-on avec des lames aux pieds et un bâton recourbé ?", a: "Le hockey sur glace !" },
+      { q: "Dans quel sport faut-il mettre un gros ballon orange dans un panier en hauteur ?", a: "Le basketball !" },
+      { q: "Je suis une petite balle blanche avec plein de petits trous et j'adore tomber dans un trou. Qui suis-je ?", a: "Une balle de golf !" },
+      { q: "Quel sport se joue uniquement avec les pieds et la tête, sans toucher le ballon avec les mains ?", a: "Le soccer (football) !" },
+      { q: "J'ai des plumes, je ne suis pas un oiseau, et on m'envoie par-dessus un filet. Qui suis-je ?", a: "Un volant de badminton !" },
+      { q: "Dans quel sport fait-on tomber dix quilles avec une grosse boule lourde ?", a: "Les quilles (le bowling) !" },
+      { q: "Je suis un vêtement blanc avec une ceinture de couleur qui montre ton niveau. Quel sport fais-tu ?", a: "Le karaté ou le judo !" },
+      { q: "Quel sport consiste à glisser sur la neige avec deux longues planches aux pieds ?", a: "Le ski !" },
+      { q: "Dans quel sport avance-t-on dans l'eau en faisant des mouvements de bras et de jambes ?", a: "La natation !" },
+      { q: "Je suis une course très longue où l'on roule sur deux roues avec un casque. Qui suis-je ?", a: "Le cyclisme !" },
+      { q: "Dans quel sport saute-t-on sur un grand tapis élastique pour faire des pirouettes dans les airs ?", a: "Le trampoline (ou la gymnastique) !" },
+      { q: "Quel sportif porte de gros gants rembourrés et garde un filet sur la glace ?", a: "Un gardien de but !" },
+      { q: "Dans quel sport lance-t-on une balle avec un gant en cuir et frappe-t-on avec un bâton en bois ?", a: "Le baseball !" },
+      { q: "Je suis un drapeau à damier noir et blanc qu'on agite à la fin d'une course. Quel est ce sport ?", a: "La course automobile !" },
+      { q: "Dans quel sport glisse-t-on sur une planche à quatre roulettes pour faire des figures ?", a: "La planche à roulettes (skateboard) !" }
+    ];
+
+    const QUESTION_MS = 8000;
+    const ANSWER_MS = 6000;
+
+    let index = 0;
+    let revealTimer = null;
+    let nextTimer = null;
+
+    const qEl = document.getElementById("question");
+    const aEl = document.getElementById("answer");
+    const pEl = document.getElementById("progress");
+
+    function animateProgress(duration) {
+      pEl.style.transition = "none";
+      pEl.style.width = "0%";
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          pEl.style.transition = `width ${duration}ms linear`;
+          pEl.style.width = "100%";
+        });
+      });
+    }
+
+    function showRiddle(i) {
+      clearTimeout(revealTimer);
+      clearTimeout(nextTimer);
+
+      const item = riddles[i % riddles.length];
+      qEl.textContent = item.q;
+      aEl.textContent = item.a;
+      aEl.classList.remove("visible");
+
+      animateProgress(QUESTION_MS);
+
+      revealTimer = setTimeout(() => {
+        aEl.classList.add("visible");
+        animateProgress(ANSWER_MS);
+
+        nextTimer = setTimeout(() => {
+          index = (index + 1) % riddles.length;
+          showRiddle(index);
+        }, ANSWER_MS);
+      }, QUESTION_MS);
+    }
+
+    document.body.addEventListener("click", () => {
+      if (!aEl.classList.contains("visible")) {
+        clearTimeout(revealTimer);
+        aEl.classList.add("visible");
+        animateProgress(ANSWER_MS);
+        nextTimer = setTimeout(() => {
+          index = (index + 1) % riddles.length;
+          showRiddle(index);
+        }, ANSWER_MS);
+      } else {
+        index = (index + 1) % riddles.length;
+        showRiddle(index);
+      }
+    });
+
+    showRiddle(index);
+  </script>
+</body>
+</html>
