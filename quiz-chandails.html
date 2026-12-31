@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Le Grand Quiz des Chandails — NHL, NFL, MLB</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --accent: #facc15;
+      --accent-hover: #eab308;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #26334d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      font-size: clamp(1.4rem, 3vw, 2.2rem);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    header p {
+      color: var(--muted);
+      margin-top: 4px;
+      font-size: 0.95rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 18px;
+      max-width: 960px;
+      width: 100%;
+    }
+
+    select, button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    select:hover, button:hover {
+      border-color: var(--accent);
+      background: #1e293b;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #0b1120;
+      font-weight: 700;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .quiz-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 960px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .badges {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, var(--accent));
+      transition: width 0.1s linear;
+    }
+
+    .image-stage {
+      width: 100%;
+      height: clamp(280px, 52vh, 520px);
+      background: #0f172a;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid var(--border);
+    }
+
+    .image-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      padding: 12px;
+      display: none;
+    }
+
+    .status-msg {
+      color: var(--muted);
+      font-size: 1.05rem;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .answer-box {
+      margin-top: 16px;
+      min-height: 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .answer-text {
+      font-size: clamp(1.1rem, 2.2vw, 1.45rem);
+      font-weight: 700;
+      color: var(--accent);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: all 0.3s ease;
+    }
+
+    .answer-text.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .source-link {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .source-link:hover {
+      color: var(--text);
+      text-decoration: underline;
+    }
+
+    footer {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Le Grand Quiz des Chandails</h1>
+    <p>NHL • NFL • MLB | Des années 1990 à aujourd’hui</p>
+  </header>
+
+  <div class="controls">
+    <select id="leagueFilter" aria-label="Filtrer par ligue">
+      <option value="ALL">Les trois ligues</option>
+      <option value="NHL">NHL (Hockey)</option>
+      <option value="NFL">NFL (Football)</option>
+      <option value="MLB">MLB (Baseball)</option>
+    </select>
+
+    <select id="eraFilter" aria-label="Filtrer par période">
+      <option value="ALL">Toutes les périodes (1990–2026)</option>
+      <option value="1990s">Années 1990</option>
+      <option value="2000s">Années 2000</option>
+      <option value="2010s">Années 2010</option>
+      <option value="2020s">Années 2020 à aujourd’hui</option>
+    </select>
+
+    <button id="toggleBtn">⏸ Pause</button>
+    <button id="prevBtn">◀ Précédent</button>
+    <button id="nextBtn">Suivant ▶</button>
+    <button id="revealBtn" class="primary">Révéler la réponse</button>
+    <button id="fullscreenBtn">⛶ Plein écran</button>
+  </div>
+
+  <main class="quiz-card">
+    <div class="badges">
+      <span class="badge" id="leagueBadge">Chargement…</span>
+      <span class="badge" id="eraBadge">1990–aujourd’hui</span>
+      <span class="badge" id="counterBadge">0 / 0</span>
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="image-stage">
+      <div class="status-msg" id="statusMsg">Chargement des chandails depuis Wikimedia Commons…</div>
+      <img id="jerseyImg" alt="Chandail de quiz sportif" />
+    </div>
+
+    <div class="answer-box">
+      <div class="answer-text" id="answerText">Devine l’équipe avant de révéler la réponse!</div>
+      <a class="source-link" id="sourceLink" target="_blank" rel="noopener noreferrer"></a>
+    </div>
+  </main>
+
+  <footer>
+    Défilement automatique : 10 secondes par chandail • Source : Wikimedia Commons (API publique CORS)
+  </footer>
+
+  <script>
+    const SLIDE_DURATION = 10000;
+
+    const SEARCH_QUERIES = [
+      { league: "NHL", era: "1990s", q: "NHL jersey 1990s" },
+      { league: "NHL", era: "2000s", q: "NHL jersey 2000s" },
+      { league: "NHL", era: "2010s", q: "NHL jersey 2010s" },
+      { league: "NHL", era: "2020s", q: "NHL jersey 2023 OR 2024" },
+      { league: "NFL", era: "1990s", q: "NFL jersey 1990s" },
+      { league: "NFL", era: "2000s", q: "NFL jersey 2000s" },
+      { league: "NFL", era: "2010s", q: "NFL jersey 2010s" },
+      { league: "NFL", era: "2020s", q: "NFL jersey 2023 OR 2024" },
+      { league: "MLB", era: "1990s", q: "MLB jersey 1990s" },
+      { league: "MLB", era: "2000s", q: "MLB jersey 2000s" },
+      { league: "MLB", era: "2010s", q: "MLB jersey 2010s" },
+      { league: "MLB", era: "2020s", q: "MLB jersey 2023 OR 2024" }
+    ];
+
+    let allItems = [];
+    let filteredItems = [];
+    let currentIndex = 0;
+    let isPaused = false;
+    let elapsed = 0;
+    let timerId = null;
+
+    const leagueFilter = document.getElementById("leagueFilter");
+    const eraFilter = document.getElementById("eraFilter");
+    const toggleBtn = document.getElementById("toggleBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const revealBtn = document.getElementById("revealBtn");
+    const fullscreenBtn = document.getElementById("fullscreenBtn");
+
+    const leagueBadge = document.getElementById("leagueBadge");
+    const eraBadge = document.getElementById("eraBadge");
+    const counterBadge = document.getElementById("counterBadge");
+    const progressBar = document.getElementById("progressBar");
+    const statusMsg = document.getElementById("statusMsg");
+    const jerseyImg = document.getElementById("jerseyImg");
+    const answerText = document.getElementById("answerText");
+    const sourceLink = document.getElementById("sourceLink");
+
+    function cleanTitle(rawTitle) {
+      return rawTitle
+        .replace(/^File:/i, "")
+        .replace(/\.(jpg|jpeg|png|webp|gif|svg)$/i, "")
+        .replace(/_/g, " ")
+        .trim();
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    async function fetchCommonsImages(queryObj) {
+      const url = new URL("https://commons.wikimedia.org/w/api.php");
+      url.searchParams.set("action", "query");
+      url.searchParams.set("format", "json");
+      url.searchParams.set("origin", "*");
+      url.searchParams.set("generator", "search");
+      url.searchParams.set("gsrnamespace", "6");
+      url.searchParams.set("gsrlimit", "15");
+      url.searchParams.set("gsrsearch", queryObj.q);
+      url.searchParams.set("prop", "imageinfo");
+      url.searchParams.set("iiprop", "url|mime");
+      url.searchParams.set("iiurlwidth", "1000");
+
+      const res = await fetch(url.toString());
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      if (!data.query || !data.query.pages) return [];
+
+      const items = [];
+      for (const page of Object.values(data.query.pages)) {
+        const info = page.imageinfo && page.imageinfo[0];
+        if (!info || !info.mime || !info.mime.startsWith("image/")) continue;
+        if (info.mime === "image/svg+xml" || info.mime === "image/tiff") continue;
+
+        items.push({
+          title: cleanTitle(page.title),
+          league: queryObj.league,
+          era: queryObj.era,
+          url: info.thumburl || info.url,
+          pageUrl: `https://commons.wikimedia.org/wiki/${encodeURIComponent(page.title)}`
+        });
+      }
+      return items;
+    }
+
+    async function loadAll() {
+      statusMsg.textContent = "Chargement des chandails depuis Wikimedia Commons…";
+      statusMsg.style.display = "block";
+      jerseyImg.style.display = "none";
+
+      try {
+        const results = await Promise.allSettled(
+          SEARCH_QUERIES.map(q => fetchCommonsImages(q))
+        );
+
+        const seen = new Set();
+        allItems = [];
+        for (const result of results) {
+          if (result.status !== "fulfilled") continue;
+          for (const item of result.value) {
+            if (!seen.has(item.url)) {
+              seen.add(item.url);
+              allItems.push(item);
+            }
+          }
+        }
+
+        if (allItems.length === 0) {
+          statusMsg.textContent = "Aucune image n’a pu être chargée. Vérifie ta connexion ou ouvre cette page dans un navigateur standard.";
+          return;
+        }
+
+        allItems = shuffle(allItems);
+        applyFilters();
+        startLoop();
+      } catch (err) {
+        statusMsg.textContent = "Erreur lors du chargement des images : " + err.message;
+      }
+    }
+
+    function applyFilters() {
+      const league = leagueFilter.value;
+      const era = eraFilter.value;
+
+      filteredItems = allItems.filter(item => {
+        const matchesLeague = league === "ALL" || item.league === league;
+        const matchesEra = era === "ALL" || item.era === era;
+        return matchesLeague && matchesEra;
+      });
+
+      currentIndex = 0;
+      elapsed = 0;
+      renderSlide();
+    }
+
+    function formatEra(era) {
+      if (era === "1990s") return "Années 1990";
+      if (era === "2000s") return "Années 2000";
+      if (era === "2010s") return "Années 2010";
+      if (era === "2020s") return "Années 2020+";
+      return era;
+    }
+
+    function renderSlide() {
+      if (filteredItems.length === 0) {
+        leagueBadge.textContent = "—";
+        eraBadge.textContent = "—";
+        counterBadge.textContent = "0 / 0";
+        jerseyImg.style.display = "none";
+        statusMsg.style.display = "block";
+        statusMsg.textContent = "Aucun chandail ne correspond à ces filtres.";
+        answerText.classList.remove("visible");
+        sourceLink.textContent = "";
+        sourceLink.removeAttribute("href");
+        progressBar.style.width = "0%";
+        return;
+      }
+
+      const item = filteredItems[currentIndex];
+      leagueBadge.textContent = item.league;
+      eraBadge.textContent = formatEra(item.era);
+      counterBadge.textContent = `${currentIndex + 1} / ${filteredItems.length}`;
+
+      answerText.classList.remove("visible");
+      answerText.textContent = item.title;
+      sourceLink.textContent = "Voir la source sur Wikimedia Commons";
+      sourceLink.href = item.pageUrl;
+
+      statusMsg.style.display = "block";
+      statusMsg.textContent = "Chargement de l’image…";
+      jerseyImg.style.display = "none";
+
+      jerseyImg.onload = () => {
+        statusMsg.style.display = "none";
+        jerseyImg.style.display = "block";
+      };
+      jerseyImg.onerror = () => {
+        statusMsg.textContent = "Image indisponible, passage à la suivante…";
+        window.setTimeout(nextSlide, 1200);
+      };
+      jerseyImg.src = item.url;
+    }
+
+    function nextSlide() {
+      if (filteredItems.length === 0) return;
+      currentIndex = (currentIndex + 1) % filteredItems.length;
+      elapsed = 0;
+      renderSlide();
+    }
+
+    function prevSlide() {
+      if (filteredItems.length === 0) return;
+      currentIndex = (currentIndex - 1 + filteredItems.length) % filteredItems.length;
+      elapsed = 0;
+      renderSlide();
+    }
+
+    function startLoop() {
+      if (timerId) window.clearInterval(timerId);
+      timerId = window.setInterval(() => {
+        if (isPaused || filteredItems.length === 0) return;
+        elapsed += 100;
+        progressBar.style.width = Math.min(100, (elapsed / SLIDE_DURATION) * 100) + "%";
+
+        if (elapsed >= SLIDE_DURATION) {
+          nextSlide();
+        }
+      }, 100);
+    }
+
+    leagueFilter.addEventListener("change", applyFilters);
+    eraFilter.addEventListener("change", applyFilters);
+
+    toggleBtn.addEventListener("click", () => {
+      isPaused = !isPaused;
+      toggleBtn.textContent = isPaused ? "▶ Reprendre" : "⏸ Pause";
+    });
+
+    prevBtn.addEventListener("click", prevSlide);
+    nextBtn.addEventListener("click", nextSlide);
+
+    revealBtn.addEventListener("click", () => {
+      answerText.classList.add("visible");
+    });
+
+    fullscreenBtn.addEventListener("click", async () => {
+      try {
+        if (!document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+        } else {
+          await document.exitFullscreen();
+        }
+      } catch (error) {
+        statusMsg.textContent = "Le mode plein écran n’est pas disponible dans ce navigateur.";
+        statusMsg.style.display = "block";
+      }
+    });
+
+    loadAll();
+  </script>
+</body>
+</html>
