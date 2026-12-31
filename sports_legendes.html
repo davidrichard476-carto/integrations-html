@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le saviez-vous? — Sports &amp; Légendes</title>
+<style>
+:root{--bg:#07111f;--panel:#101f33;--ink:#f4f7fb;--muted:#a9bbcf;--gold:#f4c15d;--red:#d94b4b;--blue:#4c9be8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 10%,#193454 0,#07111f 48%,#050b14 100%);color:var(--ink);font-family:Arial,Helvetica,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}
+.app{width:min(1100px,100%);min-height:620px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(145deg,rgba(18,38,62,.96),rgba(7,17,31,.98));border:1px solid #29415d;border-radius:24px;padding:clamp(22px,4vw,48px);box-shadow:0 25px 80px #0008}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.brand{font-weight:900;letter-spacing:.12em;font-size:clamp(13px,2vw,18px);color:var(--gold)}.counter{color:var(--muted);font-variant-numeric:tabular-nums}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:40px 0}.tag{display:inline-block;width:max-content;padding:8px 13px;border-radius:99px;background:#253b56;color:var(--gold);font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin-bottom:25px}
+h1{font-size:clamp(34px,6vw,68px);line-height:1.08;margin:0 0 24px;max-width:950px;letter-spacing:-.035em}.detail{font-size:clamp(17px,2.4vw,24px);line-height:1.5;color:#c6d5e5;max-width:850px}.attribution{font-size:18px;color:var(--gold);font-weight:700;margin-top:24px}
+footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid #29415d;padding-top:22px}.controls{display:flex;gap:10px;flex-wrap:wrap}button,select{background:#1c3552;color:var(--ink);border:1px solid #3b5878;border-radius:10px;padding:12px 16px;font-weight:700;cursor:pointer}button:hover{background:#294b70}button.primary{background:var(--gold);color:#152235;border-color:var(--gold)}.progress{height:5px;background:#263b53;border-radius:9px;overflow:hidden;margin-top:18px}.bar{height:100%;width:0;background:var(--gold);transition:width .35s}.hint{font-size:12px;color:var(--muted);margin-top:12px}
+@media(max-width:600px){.app{min-height:80vh}main{padding:28px 0}.controls{width:100%}button{flex:1}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand">🏆 SPORTS &amp; LÉGENDES</div><div class="counter" id="counter">01 / 75</div></header>
+<main aria-live="polite">
+<div class="tag" id="tag">STATISTIQUE · NHL</div>
+<h1 id="headline">Le saviez-vous?</h1>
+<div class="detail" id="detail"></div>
+<div class="attribution" id="credit"></div>
+</main>
+<div>
+<footer>
+<div class="controls">
+<button id="prev">← Précédent</button><button class="primary" id="next">Suivant →</button>
+<button id="toggle">⏸ Pause</button><button id="full">⛶ Plein écran</button>
+</div>
+<label class="counter">Vitesse&nbsp;
+<select id="speed"><option value="7000">7 secondes</option><option value="10000" selected>10 secondes</option><option value="15000">15 secondes</option><option value="20000">20 secondes</option></select>
+</label>
+</footer>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="hint">Défilement automatique en boucle · Utilisez les flèches pour naviguer · Échap pour quitter le plein écran</div>
+</div>
+</div>
+<script>
+const items = [
+/* NHL — faits historiques et records */
+{type:"STATISTIQUE · NHL",title:"10 points en un seul match.",detail:"Darryl Sittler a inscrit 6 buts et 4 aides avec Toronto contre Boston, le 7 février 1976. Un record de la LNH qui tient toujours.",by:"Darryl Sittler · 1976"},
+{type:"STATISTIQUE · NHL",title:"7 buts dans un match.",detail:"Joe Malone a marqué sept fois pour les Bulldogs de Québec contre Toronto, le 31 janvier 1920.",by:"Joe Malone · 1920"},
+{type:"STATISTIQUE · NHL",title:"Trois buts en 21 secondes.",detail:"Bill Mosienko a réussi le tour du chapeau le plus rapide de l'histoire de la LNH, en 1952.",by:"Bill Mosienko · Chicago · 1952"},
+{type:"STATISTIQUE · NHL",title:"80 arrêts dans un match.",detail:"Sam LoPresti a réalisé 80 arrêts pour Chicago contre Boston en 1941, dans une défaite de 3-2 après prolongation.",by:"Sam LoPresti · 1941"},
+{type:"STATISTIQUE · NHL",title:"Un défenseur à 139 points.",detail:"Bobby Orr a récolté 139 points en 1970-1971, un sommet historique pour un défenseur en une saison.",by:"Bobby Orr · 1970-1971"},
+{type:"STATISTIQUE · NHL",title:"92 buts en une saison.",detail:"Wayne Gretzky a marqué 92 buts en 1981-1982, le record de la LNH pour une saison régulière.",by:"Wayne Gretzky · 1981-1982"},
+{type:"STATISTIQUE · NHL",title:"215 points en une saison.",detail:"Wayne Gretzky a établi le record de points en une saison avec 215 en 1985-1986.",by:"Wayne Gretzky · 1985-1986"},
+{type:"STATISTIQUE · NHL",title:"50 buts en 39 matchs.",detail:"Gretzky a atteint le plateau des 50 buts après seulement 39 matchs en 1981-1982.",by:"Wayne Gretzky · 1981-1982"},
+{type:"STATISTIQUE · NHL",title:"Le gardien qui a marqué le plus.",detail:"Martin Brodeur a inscrit trois buts en carrière en saison régulière, un record chez les gardiens.",by:"Martin Brodeur · 1997, 2000 et 2013"},
+{type:"STATISTIQUE · NHL",title:"Un gardien marque en séries.",detail:"Ron Hextall est devenu le premier gardien à marquer un but en séries éliminatoires, en 1987.",by:"Ron Hextall · 1987"},
+{type:"STATISTIQUE · NHL",title:"Le plus long match de séries.",detail:"Detroit et Montréal ont disputé six périodes de prolongation en 1936. Mud Bruneteau a marqué après 116 min 30 s de prolongation.",by:"Red Wings c. Maroons · 1936"},
+{type:"STATISTIQUE · NHL",title:"Un match de 10 buts par un joueur?",detail:"Mario Lemieux a égalé le record des séries avec huit points dans un match contre Philadelphie en 1989 : cinq buts et trois aides.",by:"Mario Lemieux · 25 avril 1989"},
+{type:"STATISTIQUE · NHL",title:"72 arrêts en un match de séries.",detail:"Ed Belfour a repoussé 72 tirs contre Philadelphie lors d'un match éliminatoire en 2003.",by:"Ed Belfour · 2003"},
+{type:"STATISTIQUE · NHL",title:"Un but après six secondes.",detail:"Don Kozak détient le record du but le plus rapide au début d'un match des séries éliminatoires.",by:"Don Kozak · Kings · 1977"},
+{type:"STATISTIQUE · NHL",title:"10 tours du chapeau en séries.",detail:"Wayne Gretzky détient le record du plus grand nombre de tours du chapeau en carrière en séries.",by:"Wayne Gretzky · 10"},
+{type:"STATISTIQUE · NHL",title:"Une séquence de 51 matchs.",detail:"Glenn Hall a disputé 502 matchs consécutifs comme gardien, une séquence remarquable à une époque sans équipement moderne.",by:"Glenn Hall · 1955-1962"},
+{type:"STATISTIQUE · NHL",title:"Le record de points en carrière.",detail:"Wayne Gretzky a terminé sa carrière avec 2 857 points en saison régulière.",by:"Wayne Gretzky"},
+{type:"STATISTIQUE · NHL",title:"Un record de buts en séries.",detail:"Wayne Gretzky a inscrit 122 buts en carrière en séries éliminatoires.",by:"Wayne Gretzky"},
+{type:"STATISTIQUE · NHL",title:"Un défenseur à 8 points en séries.",detail:"Paul Coffey a récolté huit points dans un match éliminatoire? Non : le record individuel de huit points appartient à Mario Lemieux. Une statistique qui rappelle l'exploit de 1989.",by:"Mario Lemieux · 1989"},
+{type:"STATISTIQUE · NHL",title:"Le plus vieux joueur à jouer?",detail:"Gordie Howe a disputé un match de la LNH à 52 ans avec les Whalers de Hartford en 1979-1980.",by:"Gordie Howe · 1979-1980"},
+{type:"STATISTIQUE · NHL",title:"Une saison parfaite au chapitre des victoires?",detail:"En 1929-1930, les Bruins de Boston ont remporté 38 de leurs 44 matchs, avec seulement cinq défaites et un verdict nul.",by:"Boston Bruins · 1929-1930"},
+{type:"STATISTIQUE · NHL",title:"Le record de victoires d'un gardien.",detail:"Martin Brodeur a remporté 691 matchs de saison régulière, le sommet de l'histoire de la LNH.",by:"Martin Brodeur"},
+{type:"STATISTIQUE · NHL",title:"Le plus de matchs joués.",detail:"Patrick Marleau a disputé 1 779 matchs de saison régulière, un record de longévité dans la LNH.",by:"Patrick Marleau"},
+/* NFL */
+{type:"STATISTIQUE · NFL",title:"554 verges par la passe dans un match.",detail:"Norm Van Brocklin a lancé pour 554 verges en 1951, un record qui a tenu près de 60 ans.",by:"Norm Van Brocklin · 1951"},
+{type:"STATISTIQUE · NFL",title:"Un record de 7 passes de touché.",detail:"Plusieurs quarts ont lancé sept passes de touché dans un match, dont Sid Luckman, Adrian Burk, George Blanda, Y.A. Tittle, Peyton Manning, Nick Foles et Drew Brees.",by:"Record partagé · NFL"},
+{type:"STATISTIQUE · NFL",title:"Une séquence de 47 matchs.",detail:"Johnny Unitas a lancé au moins une passe de touché dans 47 matchs consécutifs, de 1956 à 1960.",by:"Johnny Unitas · Colts"},
+{type:"STATISTIQUE · NFL",title:"2 105 verges au sol en une saison.",detail:"Eric Dickerson a établi le record de verges au sol en une saison en 1984.",by:"Eric Dickerson · Rams · 1984"},
+{type:"STATISTIQUE · NFL",title:"Un retour de botté de 109 verges.",detail:"Le retour de botté de dégagement le plus long est de 109 verges, record partagé dans les livres de la NFL.",by:"Record NFL · 109 verges"},
+{type:"STATISTIQUE · NFL",title:"Un match à 296 verges au sol.",detail:"Adrian Peterson a couru pour 296 verges contre San Diego en 2007, deuxième plus haut total de l'histoire de la NFL.",by:"Adrian Peterson · 2007"},
+{type:"STATISTIQUE · NFL",title:"Un seul match, 7 interceptions.",detail:"Le record de passes interceptées par un joueur dans un match est de quatre; plusieurs joueurs ont réussi cet exploit.",by:"Record défensif · NFL"},
+{type:"STATISTIQUE · NFL",title:"Un botteur à 66 verges.",detail:"Justin Tucker a réussi un placement de 66 verges en 2021, le plus long de l'histoire de la NFL.",by:"Justin Tucker · Ravens · 2021"},
+{type:"STATISTIQUE · NFL",title:"Un match sans aucun point.",detail:"Les Giants de New York et les Lions de Detroit ont fait match nul 0-0 en 1943, l'un des derniers matchs sans point de la NFL.",by:"Giants c. Lions · 1943"},
+{type:"STATISTIQUE · NFL",title:"Un quart-arrière coureur exceptionnel.",detail:"Michael Vick a terminé sa carrière avec 6 109 verges au sol, un record pour un quart-arrière à l'époque de sa retraite.",by:"Michael Vick"},
+{type:"STATISTIQUE · NFL",title:"Un receveur à 23 000 verges.",detail:"Jerry Rice a accumulé 22 895 verges sur réceptions en saison régulière, un record qui semble presque intouchable.",by:"Jerry Rice"},
+{type:"STATISTIQUE · NFL",title:"10 saisons de 1 000 verges.",detail:"Emmitt Smith et Barry Sanders ont chacun connu dix saisons consécutives de 1 000 verges au sol.",by:"Emmitt Smith et Barry Sanders"},
+{type:"STATISTIQUE · NFL",title:"Un match à 6 touchés au sol.",detail:"Ernie Nevers a inscrit six touchés au sol dans un match en 1929, un record historique partagé dans les livres de la NFL.",by:"Ernie Nevers · 1929"},
+{type:"STATISTIQUE · NFL",title:"Un retour d'interception de 108 verges.",detail:"Le retour d'interception le plus long de la NFL est de 108 verges, un record partagé.",by:"Record NFL · 108 verges"},
+{type:"STATISTIQUE · NFL",title:"113 points dans un seul match.",detail:"Washington a battu les Giants 72-41 en 1966, dans le match le plus prolifique de l'histoire de la NFL.",by:"Redskins c. Giants · 1966"},
+{type:"STATISTIQUE · NFL",title:"Un joueur à 14 interceptions en une saison.",detail:"Dick 'Night Train' Lane a intercepté 14 passes en 1952, en seulement 12 matchs.",by:"Dick Lane · 1952"},
+{type:"STATISTIQUE · NFL",title:"Un quart à 5 477 verges.",detail:"Peyton Manning a lancé pour 5 477 verges en 2013, record de la NFL à l'époque.",by:"Peyton Manning · 2013"},
+{type:"STATISTIQUE · NFL",title:"Une saison à 23 touchés au sol.",detail:"LaDainian Tomlinson a marqué 28 touchés au total en 2006, un record de touchés en une saison.",by:"LaDainian Tomlinson · 2006"},
+{type:"STATISTIQUE · NFL",title:"Un match de 6 prolongations?",detail:"La NFL n'a jamais eu de match à six prolongations. Le format de prolongation a évolué au fil des décennies; les matchs à égalité restent possibles en saison régulière.",by:"Règles NFL"},
+{type:"STATISTIQUE · NFL",title:"Un Super Bowl sans passe de touché.",detail:"Plusieurs équipes ont remporté le Super Bowl sans lancer de passe de touché; la victoire peut venir du jeu au sol et des unités spéciales.",by:"Histoire du Super Bowl"},
+{type:"STATISTIQUE · NFL",title:"Une saison régulière parfaite.",detail:"Les Dolphins de Miami de 1972 restent la seule équipe à avoir remporté le Super Bowl après une saison complète sans défaite ni match nul.",by:"Miami Dolphins · 1972"},
+{type:"STATISTIQUE · NFL",title:"Un retour de botté de 109 verges.",detail:"Un retour de botté de dégagement de 109 verges figure parmi les records de la NFL; le retour couvre pratiquement tout le terrain.",by:"Record NFL"},
+{type:"STATISTIQUE · NFL",title:"Un entraîneur à 347 victoires.",detail:"Don Shula a terminé sa carrière d'entraîneur-chef avec 347 victoires en saison régulière, un record NFL.",by:"Don Shula"},
+/* CITATIONS — traductions françaises libres; formulations courtes */
+{type:"CITATION · NHL",title:"« Les équipes gagnantes arrivent à l'aréna à 60 milles à l'heure… »",detail:"Fred Shero comparait l'empressement des gagnants à la lenteur des équipes qui perdent.",by:"Fred Shero · entraîneur des Flyers"},
+{type:"CITATION · NHL",title:"« La vie, c'est ce qu'on fait entre deux matchs. »",detail:"Une formule philosophique attribuée à Fred Shero, entraîneur aussi connu pour ses pensées énigmatiques.",by:"Fred Shero"},
+{type:"CITATION · NHL",title:"« On ne devient pas gagnant avant que l'adversité nous regarde dans les yeux. »",detail:"Une des nombreuses réparties du défenseur et farceur Bob Plager.",by:"Bob Plager"},
+{type:"CITATION · NHL",title:"« Pour jouer au hockey, il faut être un peu fou. »",detail:"Glenn 'Chico' Resch résumait avec humour la folie nécessaire pour pratiquer ce sport.",by:"Glenn Resch"},
+{type:"CITATION · NFL",title:"« La fatigue fait de nous tous des lâches. »",detail:"Une formule célèbre sur la préparation et la résistance mentale.",by:"Vince Lombardi"},
+{type:"CITATION · NFL",title:"« Gagner n'est pas tout; c'est la seule chose. »",detail:"La formule la plus célèbre associée à Lombardi. Son origine exacte est plus complexe que la légende populaire.",by:"Vince Lombardi"},
+{type:"CITATION · NFL",title:"« Le seul endroit où le succès vient avant le travail, c'est le dictionnaire. »",detail:"Une maxime de préparation souvent attribuée à Lombardi.",by:"Vince Lombardi"},
+{type:"CITATION · NFL",title:"« Montrez-moi un bon perdant et je vous montrerai un perdant. »",detail:"Une autre formule emblématique de la mentalité compétitive de Lombardi.",by:"Vince Lombardi"},
+{type:"CITATION · NFL",title:"« Nous n'avons pas perdu; le temps nous a simplement manqué. »",detail:"Une réplique souvent attribuée à Lombardi, à prendre comme une citation rapportée.",by:"Vince Lombardi"},
+{type:"CITATION · NFL",title:"« La perfection n'est pas atteignable, mais la poursuivre mène à l'excellence. »",detail:"Une phrase devenue emblématique de la philosophie de travail de Lombardi.",by:"Vince Lombardi"},
+{type:"CITATION · MLB",title:"« Ça prend 90 % de mental… et l'autre moitié est physique. »",detail:"Le célèbre calcul impossible de Yogi Berra.",by:"Yogi Berra"},
+{type:"CITATION · MLB",title:"« Ce n'est pas fini tant que ce n'est pas fini. »",detail:"La phrase devenue la signature de Yogi Berra pendant la course au titre des Mets en 1973.",by:"Yogi Berra"},
+{type:"CITATION · MLB",title:"« Quand tu arrives à une bifurcation, prends-la. »",detail:"Un classique des Yogi-ismes, célèbre pour son apparente absurdité.",by:"Yogi Berra"},
+{type:"CITATION · MLB",title:"« Personne n'y va plus, c'est trop achalandé. »",detail:"Une observation paradoxale devenue l'une des répliques les plus connues de Berra.",by:"Yogi Berra"},
+{type:"CITATION · MLB",title:"« On peut observer beaucoup de choses simplement en regardant. »",detail:"Une autre perle de logique circulaire signée Yogi Berra.",by:"Yogi Berra"},
+{type:"CITATION · MLB",title:"« Je n'ai jamais dit la plupart des choses que j'ai dites. »",detail:"Berra s'amusait lui-même de sa réputation de grand fournisseur de citations.",by:"Yogi Berra"},
+{type:"CITATION · MLB",title:"« Est-ce que personne ici ne sait jouer? »",detail:"La question exaspérée que Casey Stengel aurait lancée à propos de ses Mets de 1962.",by:"Casey Stengel"},
+{type:"CITATION · MLB",title:"« Les Mets m'ont montré plus de façons de perdre que je ne pensais possible. »",detail:"Une des nombreuses pointes de Casey Stengel pendant les premières années difficiles de l'équipe.",by:"Casey Stengel"},
+{type:"CITATION · MLB",title:"« Le secret du métier, c'est d'éloigner ceux qui vous détestent de ceux qui hésitent encore. »",detail:"Une formule mordante sur la gestion d'un vestiaire, attribuée à Casey Stengel.",by:"Casey Stengel"},
+{type:"CITATION · MLB",title:"« On est tellement dans une mauvaise séquence que même ceux qui ne boivent pas ne frappent pas. »",detail:"Un trait d'humour typique de Casey Stengel sur une équipe en panne.",by:"Casey Stengel"},
+{type:"CITATION · MLB",title:"« Un gérant essaie surtout de ne pas gâcher le travail fait en décembre. »",detail:"Earl Weaver résumait avec ironie la gestion d'une saison de 162 matchs.",by:"Earl Weaver"},
+{type:"CITATION · MLB",title:"« Les partisans ne commencent à huer qu'en juillet. »",detail:"Une pointe sarcastique du gérant Earl Weaver.",by:"Earl Weaver"},
+{type:"CITATION · MLB",title:"« Sur ma pierre tombale, écrivez : le plus mauvais perdant qui ait vécu. »",detail:"Earl Weaver assumait pleinement son tempérament compétitif.",by:"Earl Weaver"},
+{type:"CITATION · MLB",title:"« Le travail du gérant, c'est de se faire expulser à la place des joueurs. »",detail:"Une explication savoureuse d'Earl Weaver sur les disputes avec les arbitres.",by:"Earl Weaver"},
+{type:"CITATION · MLB",title:"« Les gentils finissent derniers. »",detail:"La formule est associée à Leo Durocher et à sa réputation de compétiteur sans compromis.",by:"Leo Durocher"},
+{type:"CITATION · MLB",title:"« Quelle belle journée pour un match! Jouons-en deux! »",detail:"Ernie Banks exprimait son enthousiasme légendaire pour le baseball.",by:"Ernie Banks"},
+{type:"CITATION · MLB",title:"« Je ne vais pas acheter une encyclopédie à mes enfants; qu'ils marchent jusqu'à l'école comme moi. »",detail:"Une boutade attribuée à Yogi Berra, dans le pur style de ses jeux de mots.",by:"Yogi Berra"},
+{type:"CITATION · MLB",title:"« Le baseball est un jeu de pouces. »",detail:"Une formule courte souvent associée à la manière dont les détails font basculer un match; attribution variable.",by:"Citation de baseball · attribution à vérifier"},
+{type:"CITATION · NHL",title:"« On ne peut pas être un gagnant tant que l'adversité ne vous regarde pas dans les yeux. »",detail:"Une phrase attribuée à Bob Plager, dont les anecdotes et les bons mots ont marqué le hockey.",by:"Bob Plager"},
+{type:"CITATION · NFL",title:"« Si vous n'êtes pas enthousiaste, vous serez remplacé par quelqu'un qui l'est. »",detail:"Une formule de motivation populaire associée à Vince Lombardi.",by:"Vince Lombardi"}
+];
+
+let index=0, paused=false, timer=null;
+const $=id=>document.getElementById(id);
+function render(){
+ const x=items[index];
+ $("tag").textContent=x.type;
+ $("headline").textContent=x.title;
+ $("detail").textContent=x.detail;
+ $("credit").textContent=x.by;
+ $("counter").textContent=String(index+1).padStart(2,"0")+" / "+items.length;
+ $("bar").style.width=((index+1)/items.length*100)+"%";
+}
+function next(){index=(index+1)%items.length;render()}
+function prev(){index=(index-1+items.length)%items.length;render()}
+function restart(){clearInterval(timer);timer=setInterval(()=>{if(!paused)next()},Number($("speed").value))}
+$("next").onclick=next;$("prev").onclick=prev;
+$("toggle").onclick=()=>{paused=!paused;$("toggle").textContent=paused?"▶ Reprendre":"⏸ Pause"};
+$("speed").onchange=restart;
+$("full").onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};
+document.addEventListener("keydown",e=>{if(e.key==="ArrowRight")next();if(e.key==="ArrowLeft")prev();if(e.code==="Space"){e.preventDefault();$("toggle").click()}});
+render();restart();
+</script>
+</body>
+</html>
