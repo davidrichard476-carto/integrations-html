@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: write
   pages: write
   id-token: write
@@ -67,8 +68,8 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          if ! git diff --quiet -- leaders.json; then
-            git add leaders.json
+          git add leaders.json
+          if ! git diff --cached --quiet -- leaders.json; then
             git commit -m 'Update cached NHL leaders'
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
