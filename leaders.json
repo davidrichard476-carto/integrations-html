@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T21:41:24Z",
+  "updatedAt": "2027-01-01T02:34:41Z",
   "players": [
     {
       "id": 8478402,
@@ -107,7 +107,7 @@
       },
       "teamLogo": "https://assets.nhle.com/logos/nhl/svg/CAR_light.svg",
       "position": "C",
-      "value": 52
+      "value": 53
     },
     {
       "id": 8481559,
@@ -146,6 +146,24 @@
       "value": 48
     },
     {
+      "id": 8478403,
+      "firstName": {
+        "default": "Jack"
+      },
+      "lastName": {
+        "default": "Eichel"
+      },
+      "sweaterNumber": 9,
+      "headshot": "https://assets.nhle.com/mugs/nhl/20262027/VGK/8478403.png",
+      "teamAbbrev": "VGK",
+      "teamName": {
+        "default": "Golden Knights"
+      },
+      "teamLogo": "https://assets.nhle.com/logos/nhl/svg/VGK_light.svg",
+      "position": "C",
+      "value": 48
+    },
+    {
       "id": 8479314,
       "firstName": {
         "default": "Matthew"
@@ -162,24 +180,6 @@
       "teamLogo": "https://assets.nhle.com/logos/nhl/svg/FLA_light.svg",
       "position": "L",
       "value": 48
-    },
-    {
-      "id": 8483445,
-      "firstName": {
-        "default": "Cutter"
-      },
-      "lastName": {
-        "default": "Gauthier"
-      },
-      "sweaterNumber": 61,
-      "headshot": "https://assets.nhle.com/mugs/nhl/20262027/ANA/8483445.png",
-      "teamAbbrev": "ANA",
-      "teamName": {
-        "default": "Ducks"
-      },
-      "teamLogo": "https://assets.nhle.com/logos/nhl/svg/ANA_light.svg",
-      "position": "L",
-      "value": 47
     }
   ]
 }
