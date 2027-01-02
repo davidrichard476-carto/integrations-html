@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T10:52:06Z",
+  "updatedAt": "2027-01-02T00:33:11Z",
   "players": [
     {
       "id": 8478402,
@@ -125,7 +125,25 @@
       },
       "teamLogo": "https://assets.nhle.com/logos/nhl/svg/NJD_light.svg",
       "position": "C",
-      "value": 52
+      "value": 53
+    },
+    {
+      "id": 8479314,
+      "firstName": {
+        "default": "Matthew"
+      },
+      "lastName": {
+        "default": "Tkachuk"
+      },
+      "sweaterNumber": 19,
+      "headshot": "https://assets.nhle.com/mugs/nhl/20262027/FLA/8479314.png",
+      "teamAbbrev": "FLA",
+      "teamName": {
+        "default": "Panthers"
+      },
+      "teamLogo": "https://assets.nhle.com/logos/nhl/svg/FLA_light.svg",
+      "position": "L",
+      "value": 50
     },
     {
       "id": 8478398,
@@ -146,38 +164,20 @@
       "value": 49
     },
     {
-      "id": 8478403,
+      "id": 8483445,
       "firstName": {
-        "default": "Jack"
+        "default": "Cutter"
       },
       "lastName": {
-        "default": "Eichel"
+        "default": "Gauthier"
       },
-      "sweaterNumber": 9,
-      "headshot": "https://assets.nhle.com/mugs/nhl/20262027/VGK/8478403.png",
-      "teamAbbrev": "VGK",
+      "sweaterNumber": 61,
+      "headshot": "https://assets.nhle.com/mugs/nhl/20262027/ANA/8483445.png",
+      "teamAbbrev": "ANA",
       "teamName": {
-        "default": "Golden Knights"
+        "default": "Ducks"
       },
-      "teamLogo": "https://assets.nhle.com/logos/nhl/svg/VGK_light.svg",
-      "position": "C",
-      "value": 48
-    },
-    {
-      "id": 8479314,
-      "firstName": {
-        "default": "Matthew"
-      },
-      "lastName": {
-        "default": "Tkachuk"
-      },
-      "sweaterNumber": 19,
-      "headshot": "https://assets.nhle.com/mugs/nhl/20262027/FLA/8479314.png",
-      "teamAbbrev": "FLA",
-      "teamName": {
-        "default": "Panthers"
-      },
-      "teamLogo": "https://assets.nhle.com/logos/nhl/svg/FLA_light.svg",
+      "teamLogo": "https://assets.nhle.com/logos/nhl/svg/ANA_light.svg",
       "position": "L",
       "value": 48
     }
